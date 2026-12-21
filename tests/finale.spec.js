@@ -5,17 +5,17 @@ import { cardBack, openCards } from './helpers.js';
 /** Начало Праздника — независимый от страницы источник истины из спеки. */
 const START = new Date('2027-01-03T13:15:00+03:00');
 
-const blackjack = (page) => page.getByText('BLACKJACK! 21');
+const jackpot = (page) => page.getByText('Джекпот! Жду тебя за главным столом');
 
-test('Финал «BLACKJACK! 21» появляется только после третьей Карты', async ({ page }) => {
+test('Финал «Джекпот!» появляется только после третьей Карты', async ({ page }) => {
   await page.goto('/');
-  await expect(blackjack(page)).toBeHidden();
+  await expect(jackpot(page)).toBeHidden();
 
   await openCards(page, { cards: ['где', 'дресс-код'] });
-  await expect(blackjack(page)).toBeHidden();
+  await expect(jackpot(page)).toBeHidden();
 
   await openCards(page, { cards: ['когда'] });
-  await expect(blackjack(page)).toBeVisible();
+  await expect(jackpot(page)).toBeVisible();
 });
 
 test('Двойной клик по третьей Карте показывает один финал', async ({ page }) => {
@@ -24,8 +24,8 @@ test('Двойной клик по третьей Карте показывае�
 
   await cardBack(page, 'дресс-код').dblclick();
 
-  await expect(blackjack(page)).toBeVisible();
-  await expect(blackjack(page)).toHaveCount(1);
+  await expect(jackpot(page)).toBeVisible();
+  await expect(jackpot(page)).toHaveCount(1);
 });
 
 const countdown = (page) => page.getByRole('timer');
@@ -98,7 +98,7 @@ test.describe('Гость предпочитает меньше движения
     await page.goto('/');
     await openCards(page);
 
-    await expect(blackjack(page)).toBeVisible();
+    await expect(jackpot(page)).toBeVisible();
     await expect(chipRain(page)).toBeHidden();
   });
 });

@@ -29,8 +29,8 @@ test('«Добавить в календарь» скачивает .ics с со
   expect(ics).toContain('\r\nDTSTART:20270103T101500Z\r\n');
   expect(ics).toContain('\r\nDTEND:20270103T141500Z\r\n');
   expect(ics).toMatch(/\r\nSUMMARY:[^\r\n]*Вик[^\r\n]*\r\n/);
-  expect(ics).toContain('\r\nLOCATION:Адрес уточняется\r\n');
-  expect(ics).toMatch(/\r\nDESCRIPTION:[^\r\n]*Дресс-код: Black & Red/);
+  expect(ics).toContain('\r\nLOCATION:ул. Правды 2\r\n');
+  expect(ics).toMatch(/\r\nDESCRIPTION:[^\r\n]*Дресс-код: Баланс между элегантностью/);
   expect(ics).toMatch(/BEGIN:VALARM\r\n[\s\S]*TRIGGER:-P[\s\S]*END:VALARM\r\n/);
   expect(ics).toMatch(/END:VCALENDAR\r\n$/);
 });

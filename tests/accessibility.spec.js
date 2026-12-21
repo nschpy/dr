@@ -16,13 +16,11 @@ test('До игры весь текст Карт доступен скринри
     - listitem:
       - 'button "Открыть карту: где"'
       - heading "Где"
-      - paragraph: Адрес уточняется
-      - link "Маршрут"
+      - paragraph: ул. Правды 2
     - listitem:
       - 'button "Открыть карту: дресс-код"'
       - heading "Дресс-код"
-      - paragraph: Black & Red
-      - paragraph: /ничего розового/
+      - paragraph: /Баланс между элегантностью/
   `);
 });
 

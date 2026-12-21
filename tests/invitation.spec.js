@@ -6,14 +6,13 @@ test.beforeEach(async ({ page }) => {
   await page.goto('/');
 });
 
-test('Гость видит вывеску, подзаголовок, призыв и три Карты рубашкой вверх', async ({ page }) => {
+test('Гость видит вывеску, призыв и три Карты рубашкой вверх', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'BIRTHDAY PARTY' })).toBeVisible();
-  await expect(page.getByText('приглашает на свой день рождения')).toBeVisible();
   await expect(page.getByText('Ставки сделаны. Открой три карты')).toBeVisible();
 
   await expect(cardBacks(page)).toHaveCount(3);
   await expectFaceDown(page, '03.01.2027', 'когда');
-  await expectFaceDown(page, 'Black & Red', 'дресс-код');
+  await expectFaceDown(page, 'Баланс между элегантностью', 'дресс-код');
 });
 
 /**
@@ -21,6 +20,8 @@ test('Гость видит вывеску, подзаголовок, призы
  * (Сам текст остаётся в дереве доступности — его читает скринридер.)
  */
 async function expectFaceDown(page, text, what) {
+  // Вывеска занимает первый экран: Гость докручивает до Карты, прежде чем на неё смотреть.
+  await cardBack(page, what).scrollIntoViewIfNeeded();
   const back = await cardBack(page, what).elementHandle();
   await expect.poll(() => page.getByText(text).evaluate((el, back) => {
     const box = el.getBoundingClientRect();
@@ -37,38 +38,37 @@ test('Тап по первой Карте открывает дату и вре�
   await expect(cardBack(page, 'когда')).toBeHidden();
 });
 
-test('Вторая Карта открывает место Праздника с «Маршрутом» на Яндекс Карты', async ({ page, hasTouch }) => {
+test('Вторая Карта открывает адрес Праздника', async ({ page, hasTouch }) => {
   await openCard(page, 'где', { tap: hasTouch });
 
   await expect(page.getByRole('heading', { name: 'Где' })).toBeVisible();
-  const route = page.getByRole('link', { name: 'Маршрут' });
-  await expect(route).toBeVisible();
-  await expect(route).toHaveAttribute('href', /^https:\/\/yandex\.ru\/maps\//);
+  await expect(page.getByText('ул. Правды 2')).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Маршрут' })).toHaveCount(0);
 });
 
-test('Третья Карта открывает Дресс-код Black & Red', async ({ page, hasTouch }) => {
+test('Третья Карта открывает Дресс-код', async ({ page, hasTouch }) => {
   await openCard(page, 'дресс-код', { tap: hasTouch });
 
   await expect(page.getByRole('heading', { name: 'Дресс-код' })).toBeVisible();
-  await expect(page.getByText('Black & Red')).toBeVisible();
+  await expect(page.getByText('Баланс между элегантностью')).toBeVisible();
 });
 
 test('Карты открываются с клавиатуры: Enter и Space', async ({ page }) => {
   await cardBack(page, 'где').focus();
   await page.keyboard.press('Enter');
-  await expect(page.getByRole('link', { name: 'Маршрут' })).toBeVisible();
+  await expect(page.getByText('ул. Правды 2')).toBeVisible();
 
   await cardBack(page, 'дресс-код').focus();
   await page.keyboard.press('Space');
-  await expect(page.getByText('Black & Red')).toBeVisible();
+  await expect(page.getByText('Баланс между элегантностью')).toBeVisible();
 });
 
 test('Карты открываются в любом порядке, открытые остаются открытыми', async ({ page, hasTouch }) => {
   await openCards(page, { cards: ['дресс-код', 'когда', 'где'], tap: hasTouch });
 
-  await expect(page.getByText('Black & Red')).toBeVisible();
+  await expect(page.getByText('Баланс между элегантностью')).toBeVisible();
   await expect(page.getByText('03.01.2027')).toBeVisible();
-  await expect(page.getByRole('link', { name: 'Маршрут' })).toBeVisible();
+  await expect(page.getByText('ул. Правды 2')).toBeVisible();
   await expect(cardBacks(page)).toHaveCount(0);
 });
 
@@ -81,7 +81,7 @@ test.describe('Вёрстка под телефон', () => {
 
     expect(await noHorizontalScroll()).toBe(true);
     await openCards(page);
-    await expect(page.getByText('Black & Red')).toBeVisible();
+    await expect(page.getByText('Баланс между элегантностью')).toBeVisible();
     expect(await noHorizontalScroll()).toBe(true);
   });
 });
@@ -126,10 +126,10 @@ test('Под рубашками три семёрки: 7♥, 7♠, 7♦', async 
   for (const rank of ['7♥', '7♠', '7♦']) await expect(page.getByText(rank, { exact: true })).toBeVisible();
 });
 
-test('Карта Дресс-кода прямо говорит: ничего розового', async ({ page, hasTouch }) => {
+test('Карта Дресс-кода описывает образ: элегантность, гламур и комфорт', async ({ page, hasTouch }) => {
   await openCard(page, 'дресс-код', { tap: hasTouch });
 
-  await expect(page.getByText('Чёрное и красное — и ничего розового, неон оставь нам')).toBeVisible();
+  await expect(page.getByText('Баланс между элегантностью, гламуром и комфортом (чёрный, красный, золото, бархат или пайетки)')).toBeVisible();
 });
 
 test('Приглашение не загружает картинок — вся графика нарисована CSS/SVG', async ({ page, hasTouch }) => {
@@ -139,7 +139,7 @@ test('Приглашение не загружает картинок — вся
   });
   await page.reload();
   await openCards(page, { tap: hasTouch });
-  await expect(page.getByText('Black & Red')).toBeVisible();
+  await expect(page.getByText('Баланс между элегантностью')).toBeVisible();
 
   expect(images).toEqual([]);
 });

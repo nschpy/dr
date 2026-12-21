@@ -41,7 +41,7 @@ test('Пока звук выключен, Приглашение молчит', 
   await page.goto('/');
 
   await openCards(page);
-  await expect(page.getByText('BLACKJACK! 21')).toBeVisible();
+  await expect(page.getByText('Джекпот! Жду тебя за главным столом')).toBeVisible();
 
   expect(await soundsPlayed()).toBe(0);
 });
@@ -60,7 +60,7 @@ test('Со включённым звуком переворот Карты и ф
 
   const beforeFinale = await soundsPlayed();
   await openCard(page, 'дресс-код');
-  await expect(page.getByText('BLACKJACK! 21')).toBeVisible();
+  await expect(page.getByText('Джекпот! Жду тебя за главным столом')).toBeVisible();
   // Финал звучит сверх щелчка последней Карты: звон фишек.
   await expect.poll(soundsPlayed).toBeGreaterThan(beforeFinale + 1);
 });
@@ -72,7 +72,7 @@ async function soundsOfLastCard(page, open) {
   await openCards(page, { cards: ['когда', 'где'] });
   await soundToggle(page).click();
   await open(cardBack(page, 'дресс-код'));
-  await expect(page.getByText('BLACKJACK! 21')).toBeVisible();
+  await expect(page.getByText('Джекпот! Жду тебя за главным столом')).toBeVisible();
   return soundsPlayed();
 }
 
@@ -95,7 +95,7 @@ test('Приглашение не загружает аудиофайлы', asyn
   await page.goto('/');
   await soundToggle(page).click();
   await openCards(page);
-  await expect(page.getByText('BLACKJACK! 21')).toBeVisible();
+  await expect(page.getByText('Джекпот! Жду тебя за главным столом')).toBeVisible();
 
   expect(audioRequests).toEqual([]);
 });

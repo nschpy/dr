@@ -146,8 +146,9 @@
     box-shadow: 0 0 1rem rgb(246 197 68 / .5);
     overflow-wrap: anywhere;
   }
-  /* Закрытая Карта: оборот не виден; открытая — рубашка уходит после половины переворота */
-  .card:not(.is-open) .card__face { visibility: hidden; }
+  /* Закрытая Карта: оборот отвёрнут от Гостя (backface-visibility), но остаётся
+     в дереве доступности — скринридер читает его до игры. Открытая — рубашка
+     уходит после половины переворота. */
   .card.is-open .card__back { visibility: hidden; transition: visibility 0s linear calc(var(--flip) / 2); }
   .card__rank { position: absolute; top: .4rem; left: .6rem; margin: 0; font: 400 1.1rem/1 var(--display); }
   .card--hearts .card__rank, .card--diamonds .card__rank { color: #c8102e; }
@@ -188,6 +189,23 @@
     .card__inner, .card__back { transition: none; }
     .card.is-open .card__back { transition: none; }
   }
+
+  /* «Показать всё сразу»: тихая ссылка под столом для тех, кто вернулся за адресом */
+  .show-all {
+    margin-top: 1.25rem;
+    padding: .5em;
+    border: 0;
+    background: none;
+    font: inherit;
+    font-size: .95rem;
+    color: var(--teal);
+    text-decoration: underline;
+    text-underline-offset: .2em;
+    cursor: pointer;
+  }
+  .show-all:focus-visible { outline: 2px solid var(--teal); outline-offset: 3px; }
+  /* Всё открыто разом — без переворотов */
+  .is-revealed .card__inner, .is-revealed .card__back, .is-revealed .card.is-open .card__back { transition: none; }
 
   /* Финал: неоновое золото поверх стола */
   .finale { margin-top: 2rem; }
@@ -241,7 +259,7 @@
           <p class="card__rank">7♠</p>
           <h2>Где</h2>
           <p data-event="address"></p>
-          <a data-event="route" target="_blank" rel="noopener">Маршрут</a>
+          <a data-event="route" target="_blank" rel="noopener" tabindex="-1">Маршрут</a>
         </div>
       </div>
     </li>
@@ -257,11 +275,12 @@
       </div>
     </li>
   </ul>
+  <button class="show-all" type="button">Показать всё сразу</button>
   <section class="finale" aria-labelledby="finale-title" hidden>
     <h2 id="finale-title">BLACKJACK! 21</h2>
     <p class="countdown" role="timer" aria-live="off"></p>
     <button class="add-to-calendar" type="button">Добавить в календарь</button>
-    <div class="chip-rain" role="img" aria-label="Дождь из фишек"></div>
+    <div class="chip-rain" role="img" aria-label="Дождь из фишек" hidden></div>
   </section>
 </main>
 <script>
@@ -309,6 +328,7 @@
   // Фишки разных цветов падают с разной скоростью и задержкой.
   function startChipRain() {
     const rain = finale.querySelector('.chip-rain');
+    rain.hidden = false;
     const colors = ['#ff2d95', '#00e5d4', '#c9a227', '#d00000', '#111'];
     for (let i = 0; i < 24; i++) {
       const chip = document.createElement('span');
@@ -321,10 +341,14 @@
     }
   }
 
-  function showFinale() {
+  const showAll = document.querySelector('.show-all');
+
+  // animate: финал после игры — с дождём фишек; после «Показать всё сразу» — без анимаций.
+  function showFinale({ animate }) {
+    showAll.hidden = true;
     finale.hidden = false;
-    startChipRain();
-    const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (animate) startChipRain();
+    const reduceMotion = !animate || matchMedia('(prefers-reduced-motion: reduce)').matches;
     finale.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'center' });
     renderCountdown();
     setInterval(renderCountdown, 1000);
@@ -443,17 +467,30 @@
     setTimeout(() => URL.revokeObjectURL(link.href), 1000);
   });
 
+  function openCard(back) {
+    back.setAttribute('aria-expanded', 'true');
+    const card = back.closest('.card');
+    card.classList.add('is-open');
+    // Пока Карта закрыта, ссылки оборота не ловят Tab — фокус не уходит в невидимое.
+    for (const link of card.querySelectorAll('.card__face a')) link.removeAttribute('tabindex');
+  }
+
   for (const back of document.querySelectorAll('.card__back')) {
     back.addEventListener('click', () => {
-      back.setAttribute('aria-expanded', 'true');
-      back.closest('.card').classList.add('is-open');
+      openCard(back);
       playFlip();
       if (document.querySelectorAll('.card:not(.is-open)').length === 0) {
-        showFinale();
+        showFinale({ animate: true });
         playChips();
       }
     });
   }
+
+  showAll.addEventListener('click', () => {
+    document.body.classList.add('is-revealed');
+    for (const back of document.querySelectorAll('.card__back')) openCard(back);
+    showFinale({ animate: false });
+  });
 </script>
 </body>
 </html>

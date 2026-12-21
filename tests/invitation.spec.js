@@ -11,9 +11,22 @@ test('Гость видит вывеску, подзаголовок, призы
   await expect(page.getByText('Ставки сделаны. Открой три карты')).toBeVisible();
 
   await expect(page.getByRole('button', { name: /^Открыть карту/ })).toHaveCount(3);
-  await expect(page.getByText('03.01.2027')).toBeHidden();
-  await expect(page.getByText('Black & Red')).toBeHidden();
+  await expectFaceDown(page, '03.01.2027', 1);
+  await expectFaceDown(page, 'Black & Red', 3);
 });
+
+/**
+ * Оборот закрытой Карты Гость не видит: в месте текста глаз видит рубашку.
+ * (Сам текст остаётся в дереве доступности — его читает скринридер.)
+ */
+async function expectFaceDown(page, text, n) {
+  const back = await page.getByRole('button', { name: `Открыть карту ${n}` }).elementHandle();
+  await expect.poll(() => page.getByText(text).evaluate((el, back) => {
+    const box = el.getBoundingClientRect();
+    const seen = document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2);
+    return back.contains(seen);
+  }, back)).toBe(true);
+}
 
 /** Тап на телефоне, клик на десктопе — как это сделал бы Гость. */
 async function openCard(page, n, hasTouch) {

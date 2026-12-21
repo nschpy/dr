@@ -1,0 +1,13 @@
+{
+  "name": "dr",
+  "private": true,
+  "description": "Приглашение на день рождения Вики",
+  "scripts": {
+    "test": "playwright test",
+    "test:install": "playwright install --with-deps chromium"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.1"
+  },
+  "type": "module"
+}

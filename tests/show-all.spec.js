@@ -18,6 +18,7 @@ test('«Показать всё сразу» одним действием от�
 
   await expect(page.getByText('BLACKJACK! 21')).toBeVisible();
   await expect(page.getByRole('timer')).toHaveText(/^До начала: |^Праздник уже идёт$/);
+  await expect(page.getByRole('button', { name: 'Добавить в календарь' })).toBeVisible();
 });
 
 test('После «Показать всё сразу» финал без анимации: дождя из фишек нет', async ({ page }) => {

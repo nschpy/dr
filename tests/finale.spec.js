@@ -1,6 +1,6 @@
 // @ts-check
 import { test, expect } from '@playwright/test';
-import { openCards } from './helpers.js';
+import { cardBack, openCards } from './helpers.js';
 
 /** Начало Праздника — независимый от страницы источник истины из спеки. */
 const START = new Date('2027-01-03T13:15:00+03:00');
@@ -16,6 +16,16 @@ test('Финал «BLACKJACK! 21» появляется только после 
 
   await openCards(page, { cards: ['когда'] });
   await expect(blackjack(page)).toBeVisible();
+});
+
+test('Двойной клик по третьей Карте показывает один финал', async ({ page }) => {
+  await page.goto('/');
+  await openCards(page, { cards: ['когда', 'где'] });
+
+  await cardBack(page, 'дресс-код').dblclick();
+
+  await expect(blackjack(page)).toBeVisible();
+  await expect(blackjack(page)).toHaveCount(1);
 });
 
 const countdown = (page) => page.getByRole('timer');

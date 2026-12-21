@@ -344,7 +344,9 @@
   const showAll = document.querySelector('.show-all');
 
   // animate: финал после игры — с дождём фишек; после «Показать всё сразу» — без анимаций.
+  // Финал показывается один раз: повторный вызов ничего не делает.
   function showFinale({ animate }) {
+    if (!finale.hidden) return;
     showAll.hidden = true;
     finale.hidden = false;
     if (animate) startChipRain();
@@ -477,6 +479,8 @@
 
   for (const back of document.querySelectorAll('.card__back')) {
     back.addEventListener('click', () => {
+      // Рубашка ловит клики ещё полпереворота: повторный тап по открытой Карте — не новый ход.
+      if (back.closest('.card').classList.contains('is-open')) return;
       openCard(back);
       playFlip();
       if (document.querySelectorAll('.card:not(.is-open)').length === 0) {

@@ -13,6 +13,10 @@
   .card:not(.is-open) .card__face { display: none; }
   .card.is-open .card__back { display: none; }
   .card__face { padding: 1rem; }
+  .chip-rain { position: fixed; inset: 0; overflow: hidden; pointer-events: none; }
+  .chip { position: absolute; top: -3rem; width: 2.5rem; height: 2.5rem; border-radius: 50%; background: var(--chip, #c9a227); border: .35rem dashed #fff; box-sizing: border-box; animation: chip-fall linear 3 both; }
+  @keyframes chip-fall { to { transform: translateY(calc(100vh + 6rem)) rotate(720deg); } }
+  @media (prefers-reduced-motion: reduce) { .chip-rain { display: none; } }
 </style>
 </head>
 <body>
@@ -49,6 +53,11 @@
       </div>
     </li>
   </ul>
+  <section class="finale" aria-labelledby="finale-title" hidden>
+    <h2 id="finale-title">BLACKJACK! 21</h2>
+    <p class="countdown" role="timer" aria-live="off"></p>
+    <div class="chip-rain" role="img" aria-label="Дождь из фишек"></div>
+  </section>
 </main>
 <script>
   // Данные о Празднике — единственное место, где они заданы.
@@ -73,10 +82,53 @@
   document.querySelector('[data-event="dress-code"]').textContent = EVENT.dressCode;
   document.querySelector('[data-event="dress-code-note"]').textContent = EVENT.dressCodeNote;
 
+  const finale = document.querySelector('.finale');
+  const countdown = finale.querySelector('.countdown');
+  const pad = (n) => String(n).padStart(2, '0');
+
+  // Остаток считается от абсолютного момента начала, а не от часового пояса Гостя.
+  function renderCountdown() {
+    const left = Math.floor((start.getTime() - Date.now()) / 1000);
+    if (left <= 0) {
+      countdown.textContent = 'Праздник уже идёт';
+      return;
+    }
+    const days = Math.floor(left / 86400);
+    const hours = Math.floor(left / 3600) % 24;
+    const minutes = Math.floor(left / 60) % 60;
+    const seconds = left % 60;
+    countdown.textContent = `До начала: ${days} дн ${pad(hours)} ч ${pad(minutes)} мин ${pad(seconds)} с`;
+  }
+
+  // Фишки разных цветов падают с разной скоростью и задержкой.
+  function startChipRain() {
+    const rain = finale.querySelector('.chip-rain');
+    const colors = ['#ff2d95', '#00e5d4', '#c9a227', '#d00000', '#111'];
+    for (let i = 0; i < 24; i++) {
+      const chip = document.createElement('span');
+      chip.className = 'chip';
+      chip.style.left = `${Math.random() * 95}%`;
+      chip.style.setProperty('--chip', colors[i % colors.length]);
+      chip.style.animationDuration = `${2.5 + Math.random() * 2}s`;
+      chip.style.animationDelay = `${Math.random() * 2}s`;
+      rain.append(chip);
+    }
+  }
+
+  function showFinale() {
+    finale.hidden = false;
+    startChipRain();
+    const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    finale.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'center' });
+    renderCountdown();
+    setInterval(renderCountdown, 1000);
+  }
+
   for (const back of document.querySelectorAll('.card__back')) {
     back.addEventListener('click', () => {
       back.setAttribute('aria-expanded', 'true');
       back.closest('.card').classList.add('is-open');
+      if (document.querySelectorAll('.card:not(.is-open)').length === 0) showFinale();
     });
   }
 </script>

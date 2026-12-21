@@ -1,7 +1,8 @@
 // @ts-check
 import { defineConfig, devices } from '@playwright/test';
 
-const port = 4173;
+// PORT позволяет параллельным прогонам из разных worktree не делить один сервер.
+const port = Number(process.env.PORT) || 4173;
 
 export default defineConfig({
   testDir: './tests',

@@ -31,6 +31,21 @@
   }
   main { max-width: 44rem; margin: 0 auto; padding: 2rem 1rem 3rem; }
 
+  /* Кнопка звука: в потоке над вывеской, чтобы не наезжать на неё на узком экране */
+  .sound-toggle {
+    display: block;
+    margin: 0 0 0 auto;
+    padding: .35em .8em;
+    border: 1px solid var(--gold);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--gold);
+    font: inherit;
+    cursor: pointer;
+  }
+  .sound-toggle[aria-pressed="false"] { opacity: .6; text-decoration: line-through; }
+  .sound-toggle:focus-visible { outline: 3px solid var(--teal); outline-offset: 3px; }
+
   /* Вывеска «ВИКА»: неоновые трубки с мерцанием */
   .sign {
     margin: .5rem 0 .25rem;
@@ -202,6 +217,7 @@
 </head>
 <body>
 <main>
+  <button class="sound-toggle" type="button" aria-pressed="false">🔊 Звук</button>
   <h1 class="sign" aria-label="ВИКА"><span>В</span><span>И</span><span>К</span><span>А</span></h1>
   <p class="tagline">приглашает на свой день рождения</p>
   <p class="call">Ставки сделаны. Открой три карты</p>
@@ -313,6 +329,60 @@
     setInterval(renderCountdown, 1000);
   }
 
+  // Звук по умолчанию выключен: Гость включает его сам кнопкой 🔊.
+  const soundToggle = document.querySelector('.sound-toggle');
+  let soundOn = false;
+  soundToggle.addEventListener('click', () => {
+    soundOn = !soundOn;
+    soundToggle.setAttribute('aria-pressed', String(soundOn));
+  });
+
+  // Звуки синтезируются Web Audio прямо на странице — без аудиофайлов.
+  let audio;
+  function audioContext() {
+    audio ??= new AudioContext();
+    if (audio.state === 'suspended') audio.resume();
+    return audio;
+  }
+
+  // Щелчок переворота Карты: короткий всплеск шума с быстрым затуханием.
+  function playFlip() {
+    if (!soundOn) return;
+    const ctx = audioContext();
+    const length = Math.floor(ctx.sampleRate * 0.06);
+    const buffer = ctx.createBuffer(1, length, ctx.sampleRate);
+    const data = buffer.getChannelData(0);
+    for (let i = 0; i < length; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / length) ** 3;
+    const noise = ctx.createBufferSource();
+    noise.buffer = buffer;
+    const filter = ctx.createBiquadFilter();
+    filter.type = 'bandpass';
+    filter.frequency.value = 2500;
+    const gain = ctx.createGain();
+    gain.gain.value = 0.6;
+    noise.connect(filter).connect(gain).connect(ctx.destination);
+    noise.start();
+  }
+
+  // Звон фишек: серия коротких металлических «динь» со случайной высотой.
+  function playChips() {
+    if (!soundOn) return;
+    const ctx = audioContext();
+    for (let i = 0; i < 12; i++) {
+      const at = ctx.currentTime + 0.05 + i * 0.09 + Math.random() * 0.04;
+      const tone = ctx.createOscillator();
+      tone.type = 'triangle';
+      tone.frequency.value = 1800 + Math.random() * 1600;
+      const gain = ctx.createGain();
+      gain.gain.setValueAtTime(0.0001, at);
+      gain.gain.exponentialRampToValueAtTime(0.25, at + 0.005);
+      gain.gain.exponentialRampToValueAtTime(0.0001, at + 0.25);
+      tone.connect(gain).connect(ctx.destination);
+      tone.start(at);
+      tone.stop(at + 0.3);
+    }
+  }
+
   // Календарный файл (RFC 5545) собирается прямо на странице из EVENT.
   const icsDate = (date) => date.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
   const icsText = (text) => text.replace(/[\\;,]/g, (c) => `\\${c}`).replace(/\n/g, '\\n');
@@ -376,7 +446,11 @@
     back.addEventListener('click', () => {
       back.setAttribute('aria-expanded', 'true');
       back.closest('.card').classList.add('is-open');
-      if (document.querySelectorAll('.card:not(.is-open)').length === 0) showFinale();
+      playFlip();
+      if (document.querySelectorAll('.card:not(.is-open)').length === 0) {
+        showFinale();
+        playChips();
+      }
     });
   }
 </script>

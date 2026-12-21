@@ -9,17 +9,17 @@ test.beforeEach(async ({ page }) => {
 test('До игры весь текст Карт доступен скринридеру', async ({ page }) => {
   await expect(page.getByRole('list')).toMatchAriaSnapshot(`
     - listitem:
-      - button "Открыть карту: когда"
+      - 'button "Открыть карту: когда"'
       - heading "Когда"
       - paragraph: 03.01.2027
       - paragraph: "13:15"
     - listitem:
-      - button "Открыть карту: где"
+      - 'button "Открыть карту: где"'
       - heading "Где"
       - paragraph: Адрес уточняется
       - link "Маршрут"
     - listitem:
-      - button "Открыть карту: дресс-код"
+      - 'button "Открыть карту: дресс-код"'
       - heading "Дресс-код"
       - paragraph: Black & Red
       - paragraph: /ничего розового/

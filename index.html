@@ -4,15 +4,184 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ВИКА приглашает на день рождения</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Russo+One&display=swap">
 <style>
-  body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: #111; color: #eee; text-align: center; }
-  main { max-width: 40rem; margin: 0 auto; padding: 1.5rem 1rem; }
-  .table { display: flex; flex-wrap: wrap; gap: 1rem; justify-content: center; list-style: none; padding: 0; }
-  .card { width: 10rem; min-height: 14rem; border: 2px solid #c9a227; border-radius: .75rem; background: #fff; color: #111; }
-  .card__back { width: 100%; min-height: 14rem; border: 0; border-radius: .6rem; background: repeating-linear-gradient(45deg, #8b0000 0 .5rem, #600 .5rem 1rem); color: #fff; font: inherit; cursor: pointer; }
-  .card:not(.is-open) .card__face { display: none; }
-  .card.is-open .card__back { display: none; }
-  .card__face { padding: 1rem; }
+  :root {
+    --night: #07060b;
+    --pink: #ff2fb4;
+    --teal: #18f0e0;
+    --gold: #f6c544;
+    --ink: #f5f1ff;
+    --display: "Russo One", "Arial Black", Impact, system-ui, sans-serif;
+    --flip: .6s;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    color: var(--ink);
+    text-align: center;
+    background:
+      radial-gradient(ellipse 80% 45% at 50% 0%, rgb(255 47 180 / .22), transparent 70%),
+      radial-gradient(ellipse 70% 40% at 50% 100%, rgb(24 240 224 / .14), transparent 70%),
+      var(--night);
+  }
+  main { max-width: 44rem; margin: 0 auto; padding: 2rem 1rem 3rem; }
+
+  /* Вывеска «ВИКА»: неоновые трубки с мерцанием */
+  .sign {
+    margin: .5rem 0 .25rem;
+    font: 400 clamp(3.5rem, 22vw, 7rem)/1 var(--display);
+    letter-spacing: .12em;
+    color: #ffd9f2;
+    -webkit-text-stroke: .025em var(--pink);
+    text-shadow:
+      0 0 .03em #fff,
+      0 0 .08em var(--pink),
+      0 0 .2em var(--pink),
+      0 0 .45em var(--pink),
+      0 0 .9em rgb(255 47 180 / .7);
+  }
+  .sign span { display: inline-block; animation: neon-flicker 5s infinite steps(1, end); }
+  .sign span:nth-child(2) { animation-duration: 7.3s; animation-delay: -2s; }
+  .sign span:nth-child(3) { animation-duration: 4.1s; animation-delay: -1s; }
+  .sign span:nth-child(4) { animation-duration: 6.7s; animation-delay: -3.5s; }
+  @keyframes neon-flicker {
+    0%, 7%, 9%, 52%, 55%, 100% { opacity: 1; }
+    8%, 53% { opacity: .35; text-shadow: none; }
+    54% { opacity: .7; }
+  }
+  .tagline {
+    margin: 0 0 1.25rem;
+    font-size: 1.1rem;
+    color: var(--teal);
+    text-shadow: 0 0 .5em rgb(24 240 224 / .6);
+  }
+  .call {
+    display: inline-block;
+    margin: 0 0 1.5rem;
+    padding: .4em 1em;
+    border: 2px solid var(--gold);
+    border-radius: 999px;
+    font: 400 clamp(.85rem, 4vw, 1rem)/1.3 var(--display);
+    color: var(--gold);
+    box-shadow: 0 0 .8em rgb(246 197 68 / .35), inset 0 0 .8em rgb(246 197 68 / .2);
+  }
+
+  /* Стол и Карты */
+  .table { display: flex; flex-wrap: wrap; gap: .75rem; justify-content: center; list-style: none; margin: 0; padding: 0; }
+  .card { width: min(100%, 9.75rem); perspective: 900px; }
+  .card__inner {
+    display: grid;
+    min-height: 13.5rem;
+    transform-style: preserve-3d;
+    transition: transform var(--flip) cubic-bezier(.3, .7, .3, 1.15);
+  }
+  .card.is-open .card__inner { transform: rotateY(180deg); }
+  .card__back, .card__face {
+    grid-area: 1 / 1;
+    border-radius: .75rem;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+  }
+  .card__back {
+    position: relative;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    padding: .75rem;
+    border: 2px solid var(--gold);
+    color: var(--gold);
+    font: 400 .85rem/1.2 var(--display);
+    cursor: pointer;
+    background:
+      radial-gradient(circle at 50% 42%, transparent 1.9rem, var(--gold) 1.9rem 2rem, transparent 2rem),
+      repeating-linear-gradient(45deg, rgb(255 47 180 / .55) 0 2px, transparent 2px 10px),
+      repeating-linear-gradient(-45deg, rgb(24 240 224 / .45) 0 2px, transparent 2px 10px),
+      #160a1c;
+    box-shadow: 0 0 .9rem rgb(255 47 180 / .45), inset 0 0 1rem rgb(0 0 0 / .8);
+    transition: box-shadow .2s, transform .2s;
+  }
+  .card__back::before {
+    content: "7" / "";
+    position: absolute;
+    top: 42%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    font-size: 2.2rem;
+    color: #fff;
+    text-shadow: 0 0 .2em var(--teal), 0 0 .5em var(--teal);
+  }
+  .card__back:hover, .card__back:focus-visible { box-shadow: 0 0 1.4rem rgb(24 240 224 / .7), inset 0 0 1rem rgb(0 0 0 / .8); }
+  .card__back:focus-visible { outline: 3px solid var(--teal); outline-offset: 3px; }
+  .card__face {
+    transform: rotateY(180deg);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 2rem .75rem 1rem;
+    position: relative;
+    background: #fbf6ea;
+    color: #1a1420;
+    border: 2px solid var(--gold);
+    box-shadow: 0 0 1rem rgb(246 197 68 / .5);
+    overflow-wrap: anywhere;
+  }
+  /* Закрытая Карта: оборот не виден; открытая — рубашка уходит после половины переворота */
+  .card:not(.is-open) .card__face { visibility: hidden; }
+  .card.is-open .card__back { visibility: hidden; transition: visibility 0s linear calc(var(--flip) / 2); }
+  .card__rank { position: absolute; top: .4rem; left: .6rem; margin: 0; font: 400 1.1rem/1 var(--display); }
+  .card--hearts .card__rank, .card--diamonds .card__rank { color: #c8102e; }
+  .card--spades .card__rank { color: #111; }
+  .card__face h2 { margin: 0 0 .5rem; font: 400 1.15rem/1.2 var(--display); }
+  .card__face p { margin: .3rem 0; }
+  .card__face a {
+    align-self: center;
+    margin-top: .5rem;
+    padding: .35em .9em;
+    border-radius: 999px;
+    background: #1a1420;
+    color: var(--teal);
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  /* Дресс-код — нарочное исключение: строго чёрное и красное, никакого неона */
+  .card--dress .card__face {
+    background: #0a0a0a;
+    color: #f2f2f2;
+    border-color: #c8102e;
+    box-shadow: 0 0 0 4px #0a0a0a inset, 0 0 0 5px #c8102e inset;
+  }
+  .card--dress .card__rank, .card--dress h2 { color: #e0102f; }
+  .card--dress [data-event="dress-code"] { font: 400 1.2rem/1.2 var(--display); color: #fff; }
+  .card--dress [data-event="dress-code-note"] { font-size: .85rem; color: #e0102f; }
+
+  @media (min-width: 40rem) {
+    main { padding-top: 3.5rem; }
+    .table { gap: 1.5rem; flex-wrap: nowrap; }
+    .card { width: 12rem; }
+    .card__inner { min-height: 16rem; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .sign span { animation: none; }
+    .card__inner, .card__back { transition: none; }
+    .card.is-open .card__back { transition: none; }
+  }
+
+  /* Финал: неоновое золото поверх стола */
+  .finale { margin-top: 2rem; }
+  .finale h2 {
+    margin: 0 0 .5rem;
+    font: 400 clamp(2rem, 11vw, 3.5rem)/1.1 var(--display);
+    color: #fff4cf;
+    text-shadow: 0 0 .08em var(--gold), 0 0 .25em var(--gold), 0 0 .6em rgb(246 197 68 / .7);
+  }
+  .countdown { margin: 0; color: var(--teal); font-variant-numeric: tabular-nums; text-shadow: 0 0 .5em rgb(24 240 224 / .5); }
   .chip-rain { position: fixed; inset: 0; overflow: hidden; pointer-events: none; }
   .chip { position: absolute; top: -3rem; width: 2.5rem; height: 2.5rem; border-radius: 50%; background: var(--chip, #c9a227); border: .35rem dashed #fff; box-sizing: border-box; animation: chip-fall linear 3 both; }
   @keyframes chip-fall { to { transform: translateY(calc(100vh + 6rem)) rotate(720deg); } }
@@ -21,35 +190,41 @@
 </head>
 <body>
 <main>
-  <h1>ВИКА</h1>
-  <p>приглашает на свой день рождения</p>
-  <p>Ставки сделаны. Открой три карты</p>
+  <h1 class="sign" aria-label="ВИКА"><span>В</span><span>И</span><span>К</span><span>А</span></h1>
+  <p class="tagline">приглашает на свой день рождения</p>
+  <p class="call">Ставки сделаны. Открой три карты</p>
   <ul class="table">
-    <li class="card">
-      <button class="card__back" aria-expanded="false" aria-controls="card-time">Открыть карту 1</button>
-      <div class="card__face" id="card-time">
-        <p class="card__rank">7♥</p>
-        <h2>Когда</h2>
-        <p data-event="date"></p>
-        <p data-event="time"></p>
+    <li class="card card--hearts">
+      <div class="card__inner">
+        <button class="card__back" aria-expanded="false" aria-controls="card-time">Открыть карту 1</button>
+        <div class="card__face" id="card-time">
+          <p class="card__rank">7♥</p>
+          <h2>Когда</h2>
+          <p data-event="date"></p>
+          <p data-event="time"></p>
+        </div>
       </div>
     </li>
-    <li class="card">
-      <button class="card__back" aria-expanded="false" aria-controls="card-place">Открыть карту 2</button>
-      <div class="card__face" id="card-place">
-        <p class="card__rank">7♠</p>
-        <h2>Где</h2>
-        <p data-event="address"></p>
-        <a data-event="route" target="_blank" rel="noopener">Маршрут</a>
+    <li class="card card--spades">
+      <div class="card__inner">
+        <button class="card__back" aria-expanded="false" aria-controls="card-place">Открыть карту 2</button>
+        <div class="card__face" id="card-place">
+          <p class="card__rank">7♠</p>
+          <h2>Где</h2>
+          <p data-event="address"></p>
+          <a data-event="route" target="_blank" rel="noopener">Маршрут</a>
+        </div>
       </div>
     </li>
-    <li class="card">
-      <button class="card__back" aria-expanded="false" aria-controls="card-dress">Открыть карту 3</button>
-      <div class="card__face" id="card-dress">
-        <p class="card__rank">7♦</p>
-        <h2>Дресс-код</h2>
-        <p data-event="dress-code"></p>
-        <p data-event="dress-code-note"></p>
+    <li class="card card--diamonds card--dress">
+      <div class="card__inner">
+        <button class="card__back" aria-expanded="false" aria-controls="card-dress">Открыть карту 3</button>
+        <div class="card__face" id="card-dress">
+          <p class="card__rank">7♦</p>
+          <h2>Дресс-код</h2>
+          <p data-event="dress-code"></p>
+          <p data-event="dress-code-note"></p>
+        </div>
       </div>
     </li>
   </ul>

@@ -64,3 +64,68 @@ test('Карты открываются в любом порядке, откры
   await expect(page.getByRole('link', { name: 'Маршрут' })).toBeVisible();
   await expect(page.getByRole('button', { name: /^Открыть карту/ })).toHaveCount(0);
 });
+
+test.describe('Вёрстка под телефон', () => {
+  test.use({ viewport: { width: 360, height: 740 } });
+
+  test('На ширине 360px нет горизонтальной прокрутки — ни до, ни после открытия Карт', async ({ page }) => {
+    // Сравниваем с 360, а не с innerWidth: мобильный браузер при переполнении отдаляет страницу и расширяет окно.
+    const noHorizontalScroll = () => page.evaluate(() => document.documentElement.scrollWidth <= 360);
+
+    expect(await noHorizontalScroll()).toBe(true);
+    for (const n of [1, 2, 3]) await page.getByRole('button', { name: `Открыть карту ${n}` }).click();
+    await expect(page.getByText('Black & Red')).toBeVisible();
+    expect(await noHorizontalScroll()).toBe(true);
+  });
+});
+
+/** Анимации, которые сейчас играют на вывеске «ВИКА» (мерцание неона). */
+const signAnimations = (page) =>
+  page.getByRole('heading', { name: 'ВИКА' }).evaluate((sign) =>
+    sign.getAnimations({ subtree: true }).filter((a) => a.playState === 'running').length);
+
+test('Вывеска «ВИКА» мерцает как неон', async ({ page }) => {
+  expect(await signAnimations(page)).toBeGreaterThan(0);
+});
+
+test.describe('Гость просит меньше движения', () => {
+  test.use({ reducedMotion: 'reduce' });
+
+  test('Вывеска не мерцает, Карта открывается без долгой анимации', async ({ page }) => {
+    expect(await signAnimations(page)).toBe(0);
+
+    await page.getByRole('button', { name: 'Открыть карту 1' }).click();
+    const card = page.locator('li').filter({ hasText: '7♥' });
+    const longAnimations = await card.evaluate((el) =>
+      el.getAnimations({ subtree: true }).filter((a) => {
+        const { duration, delay } = a.effect.getComputedTiming();
+        return duration + delay > 200;
+      }).length);
+    expect(longAnimations).toBe(0);
+    await expect(page.getByText('03.01.2027')).toBeVisible();
+  });
+});
+
+test('Под рубашками три семёрки: 7♥, 7♠, 7♦', async ({ page, hasTouch }) => {
+  for (const n of [1, 2, 3]) await openCard(page, n, hasTouch);
+
+  for (const rank of ['7♥', '7♠', '7♦']) await expect(page.getByText(rank, { exact: true })).toBeVisible();
+});
+
+test('Карта Дресс-кода прямо говорит: ничего розового', async ({ page, hasTouch }) => {
+  await openCard(page, 3, hasTouch);
+
+  await expect(page.getByText('Чёрное и красное — и ничего розового, неон оставь нам')).toBeVisible();
+});
+
+test('Приглашение не загружает картинок — вся графика нарисована CSS/SVG', async ({ page, hasTouch }) => {
+  const images = [];
+  page.on('request', (request) => {
+    if (request.resourceType() === 'image') images.push(request.url());
+  });
+  await page.reload();
+  for (const n of [1, 2, 3]) await openCard(page, n, hasTouch);
+  await expect(page.getByText('Black & Red')).toBeVisible();
+
+  expect(images).toEqual([]);
+});

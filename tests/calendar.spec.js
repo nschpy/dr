@@ -1,10 +1,7 @@
 // @ts-check
 import { test, expect } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
-
-async function openAllCards(page) {
-  for (const n of [1, 2, 3]) await page.getByRole('button', { name: `Открыть карту ${n}` }).click();
-}
+import { openCards } from './helpers.js';
 
 const addToCalendar = (page) => page.getByRole('button', { name: 'Добавить в календарь' });
 
@@ -15,13 +12,13 @@ test('Кнопка «Добавить в календарь» появляетс
   await page.goto('/');
   await expect(addToCalendar(page)).toBeHidden();
 
-  await openAllCards(page);
+  await openCards(page);
   await expect(addToCalendar(page)).toBeVisible();
 });
 
 test('«Добавить в календарь» скачивает .ics с событием Праздника', async ({ page }) => {
   await page.goto('/');
-  await openAllCards(page);
+  await openCards(page);
 
   const [download] = await Promise.all([page.waitForEvent('download'), addToCalendar(page).click()]);
   expect(download.suggestedFilename()).toMatch(/\.ics$/);

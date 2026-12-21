@@ -1,5 +1,6 @@
 // @ts-check
 import { test, expect } from '@playwright/test';
+import { cardBack, openCard, openCards } from './helpers.js';
 
 const soundToggle = (page) => page.getByRole('button', { name: /🔊/ });
 
@@ -35,13 +36,11 @@ async function listenToSpeakers(page) {
   return () => page.evaluate(() => window.__soundsPlayed);
 }
 
-const openCard = (page, n) => page.getByRole('button', { name: `Открыть карту ${n}` }).click();
-
 test('Пока звук выключен, Приглашение молчит', async ({ page }) => {
   const soundsPlayed = await listenToSpeakers(page);
   await page.goto('/');
 
-  for (const n of [1, 2, 3]) await openCard(page, n);
+  await openCards(page);
   await expect(page.getByText('BLACKJACK! 21')).toBeVisible();
 
   expect(await soundsPlayed()).toBe(0);
@@ -52,18 +51,40 @@ test('Со включённым звуком переворот Карты и ф
   await page.goto('/');
   await soundToggle(page).click();
 
-  await openCard(page, 1);
+  await openCard(page, 'когда');
   await expect.poll(soundsPlayed).toBeGreaterThan(0);
 
   const afterFlip = await soundsPlayed();
-  await openCard(page, 2);
+  await openCard(page, 'где');
   await expect.poll(soundsPlayed).toBeGreaterThan(afterFlip);
 
   const beforeFinale = await soundsPlayed();
-  await openCard(page, 3);
+  await openCard(page, 'дресс-код');
   await expect(page.getByText('BLACKJACK! 21')).toBeVisible();
   // Финал звучит сверх щелчка последней Карты: звон фишек.
   await expect.poll(soundsPlayed).toBeGreaterThan(beforeFinale + 1);
+});
+
+/** Сколько звуков прозвучит, если с включённым звуком открыть последнюю Карту действием `open`. */
+async function soundsOfLastCard(page, open) {
+  const soundsPlayed = await listenToSpeakers(page);
+  await page.goto('/');
+  await openCards(page, { cards: ['когда', 'где'] });
+  await soundToggle(page).click();
+  await open(cardBack(page, 'дресс-код'));
+  await expect(page.getByText('BLACKJACK! 21')).toBeVisible();
+  return soundsPlayed();
+}
+
+test('Двойной клик по последней Карте звучит так же, как одиночный: финал не повторяется', async ({ context }) => {
+  const single = await context.newPage();
+  const double = await context.newPage();
+
+  const once = await soundsOfLastCard(single, (back) => back.click());
+  const twice = await soundsOfLastCard(double, (back) => back.dblclick());
+
+  expect(once).toBeGreaterThan(0);
+  expect(twice).toBe(once);
 });
 
 test('Приглашение не загружает аудиофайлы', async ({ page }) => {
@@ -73,7 +94,7 @@ test('Приглашение не загружает аудиофайлы', asyn
   });
   await page.goto('/');
   await soundToggle(page).click();
-  for (const n of [1, 2, 3]) await openCard(page, n);
+  await openCards(page);
   await expect(page.getByText('BLACKJACK! 21')).toBeVisible();
 
   expect(audioRequests).toEqual([]);

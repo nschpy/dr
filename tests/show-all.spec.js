@@ -1,5 +1,6 @@
 // @ts-check
 import { test, expect } from '@playwright/test';
+import { cardBacks, openCard } from './helpers.js';
 
 const showAll = (page) => page.getByRole('button', { name: 'Показать всё сразу' });
 
@@ -14,7 +15,7 @@ test('«Показать всё сразу» одним действием от�
   await expect(page.getByText('13:15')).toBeVisible();
   await expect(page.getByRole('link', { name: 'Маршрут' })).toBeVisible();
   await expect(page.getByText('Black & Red')).toBeVisible();
-  await expect(page.getByRole('button', { name: /^Открыть карту/ })).toHaveCount(0);
+  await expect(cardBacks(page)).toHaveCount(0);
 
   await expect(page.getByText('BLACKJACK! 21')).toBeVisible();
   await expect(page.getByRole('timer')).toHaveText(/^До начала: |^Праздник уже идёт$/);
@@ -29,7 +30,7 @@ test('После «Показать всё сразу» финал без ани
 });
 
 test('«Показать всё сразу» работает и после части открытых Карт', async ({ page }) => {
-  await page.getByRole('button', { name: 'Открыть карту 2' }).click();
+  await openCard(page, 'где');
   await showAll(page).click();
 
   await expect(page.getByText('03.01.2027')).toBeVisible();

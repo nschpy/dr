@@ -26,8 +26,9 @@ test('До игры весь текст Карт доступен скринри
 });
 
 test('С клавиатуры по закрытым Картам ходят только по рубашкам', async ({ page }) => {
-  const focusOrder = [];
-  for (let i = 0; i < 4; i++) {
+  await page.getByRole('button', { name: 'Открыть карту 1' }).focus();
+  const focusOrder = [await page.evaluate(() => document.activeElement?.textContent?.trim())];
+  for (let i = 0; i < 3; i++) {
     await page.keyboard.press('Tab');
     focusOrder.push(await page.evaluate(() => document.activeElement?.textContent?.trim()));
   }

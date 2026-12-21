@@ -46,10 +46,10 @@
   .sound-toggle[aria-pressed="false"] { opacity: .6; text-decoration: line-through; }
   .sound-toggle:focus-visible { outline: 3px solid var(--teal); outline-offset: 3px; }
 
-  /* Вывеска «ВИКА»: неоновые трубки с мерцанием */
+  /* Вывеска «BIRTHDAY PARTY»: неоновые трубки с мерцанием, по слову на строку, чтобы влезть в 360px */
   .sign {
     margin: .5rem 0 .25rem;
-    font: 400 clamp(3.5rem, 22vw, 7rem)/1 var(--display);
+    font: 400 clamp(2rem, 11vw, 5rem)/1.05 var(--display);
     letter-spacing: .12em;
     color: #ffd9f2;
     -webkit-text-stroke: .025em var(--pink);
@@ -60,10 +60,11 @@
       0 0 .45em var(--pink),
       0 0 .9em rgb(255 47 180 / .7);
   }
-  .sign span { display: inline-block; animation: neon-flicker 5s infinite steps(1, end); }
-  .sign span:nth-child(2) { animation-duration: 7.3s; animation-delay: -2s; }
-  .sign span:nth-child(3) { animation-duration: 4.1s; animation-delay: -1s; }
-  .sign span:nth-child(4) { animation-duration: 6.7s; animation-delay: -3.5s; }
+  .sign__word { display: block; }
+  .sign__word > span { display: inline-block; animation: neon-flicker 5s infinite steps(1, end); }
+  .sign__word > span:nth-child(4n+2) { animation-duration: 7.3s; animation-delay: -2s; }
+  .sign__word > span:nth-child(4n+3) { animation-duration: 4.1s; animation-delay: -1s; }
+  .sign__word > span:nth-child(4n+4) { animation-duration: 6.7s; animation-delay: -3.5s; }
   @keyframes neon-flicker {
     0%, 7%, 9%, 52%, 55%, 100% { opacity: 1; }
     8%, 53% { opacity: .35; text-shadow: none; }
@@ -183,7 +184,7 @@
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .sign span { animation: none; }
+    .sign__word > span { animation: none; }
     .card__inner, .card__back { transition: none; }
     .card.is-open .card__back { transition: none; }
   }
@@ -218,7 +219,7 @@
 <body>
 <main>
   <button class="sound-toggle" type="button" aria-pressed="false">🔊 Звук</button>
-  <h1 class="sign" aria-label="ВИКА"><span>В</span><span>И</span><span>К</span><span>А</span></h1>
+  <h1 class="sign" aria-label="BIRTHDAY PARTY"><span class="sign__word"><span>B</span><span>I</span><span>R</span><span>T</span><span>H</span><span>D</span><span>A</span><span>Y</span></span> <span class="sign__word"><span>P</span><span>A</span><span>R</span><span>T</span><span>Y</span></span></h1>
   <p class="tagline">приглашает на свой день рождения</p>
   <p class="call">Ставки сделаны. Открой три карты</p>
   <ul class="table">

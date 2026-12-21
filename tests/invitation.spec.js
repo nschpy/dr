@@ -6,7 +6,7 @@ test.beforeEach(async ({ page }) => {
 });
 
 test('Гость видит вывеску, подзаголовок, призыв и три Карты рубашкой вверх', async ({ page }) => {
-  await expect(page.getByRole('heading', { name: 'ВИКА' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'BIRTHDAY PARTY' })).toBeVisible();
   await expect(page.getByText('приглашает на свой день рождения')).toBeVisible();
   await expect(page.getByText('Ставки сделаны. Открой три карты')).toBeVisible();
 
@@ -79,12 +79,12 @@ test.describe('Вёрстка под телефон', () => {
   });
 });
 
-/** Анимации, которые сейчас играют на вывеске «ВИКА» (мерцание неона). */
+/** Анимации, которые сейчас играют на вывеске «BIRTHDAY PARTY» (мерцание неона). */
 const signAnimations = (page) =>
-  page.getByRole('heading', { name: 'ВИКА' }).evaluate((sign) =>
+  page.getByRole('heading', { name: 'BIRTHDAY PARTY' }).evaluate((sign) =>
     sign.getAnimations({ subtree: true }).filter((a) => a.playState === 'running').length);
 
-test('Вывеска «ВИКА» мерцает как неон', async ({ page }) => {
+test('Вывеска «BIRTHDAY PARTY» мерцает как неон', async ({ page }) => {
   expect(await signAnimations(page)).toBeGreaterThan(0);
 });
 

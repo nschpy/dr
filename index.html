@@ -130,8 +130,9 @@
     box-shadow: 0 0 1rem rgb(246 197 68 / .5);
     overflow-wrap: anywhere;
   }
-  /* Закрытая Карта: оборот не виден; открытая — рубашка уходит после половины переворота */
-  .card:not(.is-open) .card__face { visibility: hidden; }
+  /* Закрытая Карта: оборот отвёрнут от Гостя (backface-visibility), но остаётся
+     в дереве доступности — скринридер читает его до игры. Открытая — рубашка
+     уходит после половины переворота. */
   .card.is-open .card__back { visibility: hidden; transition: visibility 0s linear calc(var(--flip) / 2); }
   .card__rank { position: absolute; top: .4rem; left: .6rem; margin: 0; font: 400 1.1rem/1 var(--display); }
   .card--hearts .card__rank, .card--diamonds .card__rank { color: #c8102e; }
@@ -241,7 +242,7 @@
           <p class="card__rank">7♠</p>
           <h2>Где</h2>
           <p data-event="address"></p>
-          <a data-event="route" target="_blank" rel="noopener">Маршрут</a>
+          <a data-event="route" target="_blank" rel="noopener" tabindex="-1">Маршрут</a>
         </div>
       </div>
     </li>
@@ -397,7 +398,10 @@
 
   function openCard(back) {
     back.setAttribute('aria-expanded', 'true');
-    back.closest('.card').classList.add('is-open');
+    const card = back.closest('.card');
+    card.classList.add('is-open');
+    // Пока Карта закрыта, ссылки оборота не ловят Tab — фокус не уходит в невидимое.
+    for (const link of card.querySelectorAll('.card__face a')) link.removeAttribute('tabindex');
   }
 
   for (const back of document.querySelectorAll('.card__back')) {
